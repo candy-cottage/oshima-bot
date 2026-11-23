@@ -188,7 +188,11 @@ public sealed class ForgeServiceTests
         db.Clock.Advance(TimeSpan.FromMinutes(6));
         ActionResult claimed = await forge.ClaimAsync(Player);
         Assert.True(claimed.Ok, claimed.Title);
-        Assert.Contains("大师锻造券生效", string.Join(" ", claimed.Lines));
+        string claimText = string.Join(" ", claimed.Lines);
+        // 信息量对齐旧版：按地区列材料提交明细。
+        Assert.Contains("提交材料", claimText);
+        Assert.Contains("个来自", claimText);
+        Assert.Contains("大师锻造券生效", claimText);
 
         // 券被消耗，产物换成史诗（tier 4）
         List<PlayerItem> bag = await db.ItemsAsync(Player);

@@ -327,9 +327,21 @@ public sealed class ForgeService(
             }
             account.UpdatedAtUtc = clock.UtcNow;
 
+            // 旧版锻造结果会按地区列材料提交明细（「N 个来自某地区」），多地区配方时尤其有价值。
+            Dictionary<string, int> byRegion = [];
+            foreach (ForgeMaterial m in materials)
+            {
+                byRegion[m.RegionName] = byRegion.GetValueOrDefault(m.RegionName) + m.Count;
+            }
+            int totalUnits = byRegion.Values.Sum();
+            string submitted = byRegion.Count == 0
+                ? "无材料记录"
+                : $"{byRegion.Count} 个地区（{string.Join("、", byRegion.Select(kv => $"{kv.Value} 个来自{kv.Key}"))}），共 {totalUnits} 份";
+
             List<string> lines =
             [
                 $"- {plan.Message}",
+                $"- 提交材料：{submitted}",
                 $"- 品质：{ForgeRules.QualityName(quality)}　产地：{RegionName(regionId)}",
                 product is null
                     ? "- 该地区没有这个品质的产物，本次锻造失败"

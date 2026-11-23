@@ -312,7 +312,13 @@ public sealed class GameplayTests
         Assert.Equal(0, info.RemainingMinutes);
         Assert.Equal(20, info.ExpSoFar);                               // 封顶在总量
 
-        Assert.True((await players.TrainClaimAsync(UserId)).Ok);
+        ActionResult settled = await players.TrainClaimAsync(UserId);
+        Assert.True(settled.Ok);
+        // 信息量对齐旧版 GetTrainingInfo：时长 + 经验书折算口径（本作不发书，需注明）。
+        string settleText = string.Join(" ", settled.Lines);
+        Assert.Contains("练级时长", settleText);
+        Assert.Contains("经验书", settleText);
+        Assert.Contains("不发实体书", settleText);
         Assert.Null(await players.GetTrainingInfoAsync(UserId));      // 结算后就没有了
     }
 

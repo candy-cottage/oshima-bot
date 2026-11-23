@@ -1585,6 +1585,7 @@ public sealed class PlayerService(
                     "等待结束后用 /收取练级 结算", "/收取练级");
             }
             int duration = Math.Clamp(minutes, 1, GameplayRules.TrainMaxMinutes);
+            (int small, int medium, int large) = GameplayRules.TrainBooks(duration);
             DateTime now = clock.UtcNow;
             db.TrainingSessions.Add(new TrainingSession
             {
@@ -1595,7 +1596,8 @@ public sealed class PlayerService(
                 $"{character.Name} · {duration} 分钟后可用 /收取练级 结算",
                 [
                     "- 旧版练级不收费，收益只看时长：每分钟 2 点经验（单次上限 2880 分钟）",
-                    $"- 本次预计经验：{GameplayRules.TrainExpPerMinute * duration}"
+                    $"- 本次预计经验：{GameplayRules.TrainExpPerMinute * duration}",
+                    $"- 按旧版口径可折：{small} 小 / {medium} 中 / {large} 大经验书（本作直接记经验、不发书）"
                 ],
                 ["/收取练级", "/状态"]);
         }, cancellationToken);
@@ -1661,8 +1663,14 @@ public sealed class PlayerService(
                     : $"{character.Name} 经验 +{exp}（Lv.{character.Level}，还需 {NeedExp(character)}）";
             }
             session.SettledAtUtc = DateTime.UtcNow;
+            (int small, int medium, int large) = GameplayRules.TrainBooks(trainedMinutes);
             return ActionResult.Success("🎓 练级结算", levelNote,
-                [$"- 金币：{state.Credits}", "- 经验记在角色身上，够了会自动升级"],
+                [
+                    $"- 练级时长：{trainedMinutes} 分钟（上限 {GameplayRules.TrainMaxMinutes}）",
+                    $"- 获得经验：{exp}（按旧版口径可折 {small} 小 / {medium} 中 / {large} 大经验书）",
+                    "- 本作经验直接记在角色身上，不发实体书；够了会自动升级",
+                    $"- 金币：{state.Credits}"
+                ],
                 ["/角色", "/状态"]);
         }, cancellationToken);
 

@@ -62,6 +62,19 @@ public static class GameplayRules
     public const int TrainMaxMinutes = 2880;      // 旧版 dailyTrainingMinutes
     public const int TrainExpPerMinute = 2;       // 旧版 experiencePerMinute
 
+    /// <summary>
+    /// 旧版 GetTrainingInfo 的经验书折算口径：每满 8/16/24 小时各给最多 2 本小/中/大经验书。
+    /// 本作不发书（经验直接进角色），这里只用于**展示**原版口径，让玩家知道这笔经验相当于多少书。
+    /// </summary>
+    public static (int Small, int Medium, int Large) TrainBooks(int minutes)
+    {
+        int hours = minutes / 60;
+        return (
+            hours >= 8 ? Math.Min(2, hours) : 0,
+            hours >= 16 ? Math.Min(2, hours - 16) : 0,
+            hours >= 24 ? Math.Min(2, hours - 24) : 0);
+    }
+
     public const int QuestRewardCredits = 80;
     public const int QuestRewardDiamonds = 2;
 
