@@ -434,6 +434,26 @@ public sealed class GameplayTests
     }
 
     [Fact]
+    public async Task ClaimAllQuests_ClaimsEveryCompletedQuest()
+    {
+        using GameplayDatabase db = new();
+        IPlayerService players = db.Get<IPlayerService>();
+
+        Assert.True((await players.SignInAsync(UserId)).Ok);
+        Assert.True((await players.GachaAsync(UserId, 1, useMaterial: false)).Ok);
+        Assert.All(await players.GetQuestsAsync(UserId), q => Assert.Equal(1, q.Status));
+
+        PlayerSnapshot before = (await players.GetSnapshotAsync(UserId))!;
+        ActionResult batch = await players.ClaimAllQuestsAsync(UserId);
+        Assert.True(batch.Ok, batch.Title);
+        Assert.Contains("2 项", batch.Status ?? "");
+        PlayerSnapshot after = (await players.GetSnapshotAsync(UserId))!;
+        Assert.Equal(before.Credits + GameplayRules.QuestRewardCredits * 2, after.Credits);
+        Assert.Equal(before.Materials + GameplayRules.QuestRewardDiamonds * 2, after.Materials);
+        Assert.False((await players.ClaimAllQuestsAsync(UserId)).Ok);  // 没有可领的了
+    }
+
+    [Fact]
     public async Task NoIdentity_NeverWritesPlayerState()
     {
         using GameplayDatabase db = new();

@@ -359,10 +359,16 @@ public static class CommandCatalog
             handler: context => QuestsAsync(deps, context)),
 
         "quest-claim" => new DelegateCommand(
-            key: "quest-claim", name: "领奖", aliases: ["领取任务", "questclaim"], usage: "/领奖 @1",
-            description: "领取指定任务的每日奖励", group: CommandGroups.Player, audit: true,
-            handler: async context => CommandReplies.FromResult(
-                await deps.Players.ClaimQuestAsync(context.UserId, RefIndex(context), context.CancellationToken))),
+            key: "quest-claim", name: "领奖", aliases: ["领取任务", "questclaim"], usage: "/领奖　/领奖 @1",
+            description: "一键领取全部已完成任务的奖励；带编号则只领指定那项", group: CommandGroups.Player, audit: true,
+            handler: async context =>
+            {
+                int index = RefIndex(context);   // 0 = 无参数 = 领全部
+                ActionResult result = index == 0
+                    ? await deps.Players.ClaimAllQuestsAsync(context.UserId, context.CancellationToken)
+                    : await deps.Players.ClaimQuestAsync(context.UserId, index, context.CancellationToken);
+                return CommandReplies.FromResult(result);
+            }),
 
         // 旧版是 4 条独立通道：金币抽卡/十连、钻石抽卡/十连，费用都是单价 × 次数（无折扣）
         "gacha" => new DelegateCommand(
@@ -1800,9 +1806,10 @@ public static class CommandCatalog
             context.UserId, context.CancellationToken);
         List<string> lines = quests.Select(quest =>
             $"- @{quest.Index} {quest.Name}　{quest.Progress}/{quest.Target}　{QuestStatus(quest.Status)}").ToList();
-        lines.Add($"- 完成后 {Tip("/领奖")}（金币 +{GameplayRules.QuestRewardCredits} / 钻石 +{GameplayRules.QuestRewardDiamonds}）");
+        lines.Add($"- 完成后 {QQCmdTag.CmdInput("/领奖", "/领奖 一键领取全部已完成")}"
+            + $"（每项 金币 +{GameplayRules.QuestRewardCredits} / 钻石 +{GameplayRules.QuestRewardDiamonds}）");
         return CommandReplies.ListPage("📋 每日任务", deps.Players.TodayLabel, lines, context.Page,
-            "/每日任务", ["/签到", "/抽卡", "/FunGame模拟", "/状态"]);
+            "/每日任务", ["/签到", "/抽卡", "/状态"]);
     }
 
     private static string QuestStatus(int status) => status switch

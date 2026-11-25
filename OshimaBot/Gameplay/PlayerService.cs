@@ -102,6 +102,8 @@ public interface IPlayerService
     Task<ActionResult> SquadAsync(long userId, string operation, int index, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<QuestEntry>> GetQuestsAsync(long userId, CancellationToken cancellationToken = default);
     Task<ActionResult> ClaimQuestAsync(long userId, int index, CancellationToken cancellationToken = default);
+    /// <summary>一键领取当天所有「已完成未领」的任务奖励；没有可领的返回 Fail。</summary>
+    Task<ActionResult> ClaimAllQuestsAsync(long userId, CancellationToken cancellationToken = default);
     Task<string> GetNoticeAsync(CancellationToken cancellationToken = default);
     Task<string> GetFortuneAsync(long userId, CancellationToken cancellationToken = default);
 }
@@ -1763,6 +1765,41 @@ public sealed class PlayerService(
                     $"- 当前金币：{GameplayRules.Money(state.Credits)}　钻石：{GameplayRules.Money(state.Materials)}",
                     "- 已写入账本 ledger"
                 ], ["/每日任务", "/状态"]);
+        }, cancellationToken);
+
+    public Task<ActionResult> ClaimAllQuestsAsync(long userId, CancellationToken cancellationToken = default)
+        => MutateAsync(userId, async (db, state, ct) =>
+        {
+            string date = clock.Today();
+            List<(string Key, string Name)> claimed = [];
+            foreach ((string key, string name, int target) in GameplayRules.DailyQuests)
+            {
+                DailyQuest? quest = await db.DailyQuests
+                    .FirstOrDefaultAsync(x => x.UserId == userId && x.QuestKey == key && x.QuestDate == date, ct);
+                if (quest is null || quest.Status != 1 || ReadProgress(quest) < target) continue;
+
+                ApplyCurrency(db, state, GameplayRules.QuestRewardCredits, "credits", "quest", "quest", key);
+                ApplyCurrency(db, state, GameplayRules.QuestRewardDiamonds, "diamonds", "quest", "quest", key);
+                quest.Status = 2;
+                quest.ClaimedAtUtc = DateTime.UtcNow;   // 与单条领取口径一致，用真实时钟
+                claimed.Add((key, name));
+            }
+            if (claimed.Count == 0)
+            {
+                return ActionResult.Fail("没有可领取的任务奖励", "没有发放任何奖励",
+                    "先完成签到或抽卡，再用 /领奖 一键领取", "/每日任务");
+            }
+
+            double credits = GameplayRules.QuestRewardCredits * claimed.Count;
+            double diamonds = GameplayRules.QuestRewardDiamonds * claimed.Count;
+            List<string> lines =
+            [
+                $"- 已领 {claimed.Count} 项：{string.Join("、", claimed.Select(x => x.Name))}",
+                $"- 金币 +{credits:0.##}　钻石 +{diamonds:0.##}",
+                $"- 当前金币：{GameplayRules.Money(state.Credits)}　钻石：{GameplayRules.Money(state.Materials)}",
+                "- 已写入账本 ledger"
+            ];
+            return ActionResult.Success("✅ 已一键领取", $"{claimed.Count} 项任务", lines, ["/每日任务", "/状态"]);
         }, cancellationToken);
 
     // ---------------- 内部工具 ----------------

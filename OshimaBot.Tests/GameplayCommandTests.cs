@@ -57,11 +57,28 @@ public sealed class GameplayCommandTests
 
         Assert.Contains("签到成功", signin);
         Assert.Contains("可领取", quests);
+        string questText = MarkdownText.Decode(quests);
+        Assert.DoesNotContain("FunGame模拟", questText);       // 模拟按钮已从每日任务移除
+        Assert.Contains("一键领取", questText);
         Assert.Contains("任务奖励已领取", claim);
         Assert.Contains("已领取", repeat);
         Assert.Contains("指令未能完成", repeat);
         Assert.Contains("旅人档案", status);
         Assert.Contains("金币", status);
+    }
+
+    [Fact]
+    public async Task Router_ClaimWithoutIndexClaimsAll()
+    {
+        using GameplayCommandDatabase db = new();
+        CommandRouter router = db.CreateRouter();
+        await RouteAsync(router, "/签到");
+
+        string claim = await RouteAsync(router, "/领奖");
+        Assert.Contains("已一键领取", claim);
+        Assert.Contains("1 项任务", claim);
+        string repeat = await RouteAsync(router, "/领奖");
+        Assert.Contains("没有可领取", repeat);
     }
 
     [Fact]
