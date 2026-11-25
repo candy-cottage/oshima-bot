@@ -333,6 +333,92 @@ public sealed class ItemFlowTests
             "卸下后魔法卡包的技能描述应保留");
     }
 
+    /// <summary>
+    /// JSON 物品（OpenItem/OpenSkill）装备后，被动特效要真的加到角色身上。
+    /// 用户截图：YukiのCalfSocks-圣诞限定 写「增加角色 40% 暴击伤害」，但装备后暴击伤害没变。
+    /// </summary>
+    [Fact]
+    public async Task Equip_JsonAccessoryPassiveActuallyBoostsCharacter()
+    {
+        using ItemFlowDatabase db = new();
+        IPlayerService players = db.Get<IPlayerService>();
+        await players.RegisterAsync(UserId);
+
+        Item template = FunGameService.AllItems.First(x => x.Name == "YukiのCalfSocks-圣诞限定");
+        int passiveLevel = template.Skills.Passives.First().Level;
+        Assert.True(passiveLevel > 0, $"JSON 饰品被动技能等级应 >0，实际 {passiveLevel}");
+
+        using (IServiceScope scope = db.Provider.CreateScope())
+        {
+            BotDbContext context = scope.ServiceProvider.GetRequiredService<BotDbContext>();
+            ItemStore.AddSnapshot(context, UserId, template, template.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            await context.SaveChangesAsync();
+        }
+
+        double CritDmg()
+        {
+            using IServiceScope scope = db.Provider.CreateScope();
+            List<PlayerCharacter> chars = CharacterStore.ListAsync(
+                scope.ServiceProvider.GetRequiredService<BotDbContext>(), UserId, null, CancellationToken.None).GetAwaiter().GetResult();
+            return chars[0].Core.ExCritDMG;
+        }
+
+        double before = CritDmg();
+        ActionResult equipped = await players.EquipAsync(UserId, 1);
+        Assert.True(equipped.Ok, equipped.Title);
+        double after = CritDmg();
+        Assert.True(after >= before + 0.4 - 0.001,
+            $"装备圣诞限定袜后 ExCritDMG 应 +0.4，实际 {before} → {after}");
+    }
+
+    /// <summary>
+    /// 逐个装备 5 个槽位的 JSON 物品，被动特效都要真的加到角色身上（用户要求「没试其他槽位，请检查」）。
+    /// 武器 +20 ATK、鞋子 +40 SPD、饰品1 +4 STR、饰品2 +40% 暴击伤害（圣诞袜）。
+    /// </summary>
+    [Fact]
+    public async Task Equip_AllSlotsJsonPassivesTakeEffect()
+    {
+        using ItemFlowDatabase db = new();
+        IPlayerService players = db.Get<IPlayerService>();
+        await players.RegisterAsync(UserId);
+
+        (string Name, Func<FunGame.Core.Entity.Character, double> Read)[] checks =
+        [
+            ("花剑", c => c.ExATK),
+            ("帆布鞋", c => c.ExSPD),
+            ("守护吊坠", c => c.ExSTR),
+            ("YukiのCalfSocks-圣诞限定", c => c.ExCritDMG)
+        ];
+        foreach ((string name, _) in checks)
+        {
+            Item template = FunGameService.AllItems.First(x => x.Name == name);
+            using IServiceScope scope = db.Provider.CreateScope();
+            BotDbContext context = scope.ServiceProvider.GetRequiredService<BotDbContext>();
+            ItemStore.AddSnapshot(context, UserId, template, template.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            await context.SaveChangesAsync();
+        }
+
+        // 按名字找序号（注册时送的初始物品会占位，不能假设从 @1 开始）。
+        foreach ((string name, Func<FunGame.Core.Entity.Character, double> read) in checks)
+        {
+            int index = (await players.GetBagAsync(UserId)).First(x => x.Name == name).Index;
+            double before = ReadCore(db, read);
+            ActionResult result = await players.EquipAsync(UserId, index);
+            Assert.True(result.Ok, $"{name}: {result.Title}");
+            double after = ReadCore(db, read);
+            Assert.True(after > before,
+                $"{name} 的被动应提升属性，实际 {before} → {after}；装备结果={result.Status}");
+        }
+    }
+
+    private static double ReadCore(ItemFlowDatabase db, Func<FunGame.Core.Entity.Character, double> read)
+    {
+        using IServiceScope scope = db.Provider.CreateScope();
+        List<PlayerCharacter> chars = CharacterStore.ListAsync(
+            scope.ServiceProvider.GetRequiredService<BotDbContext>(), UserId, null, CancellationToken.None).GetAwaiter().GetResult();
+        return read(chars[0].Core);
+    }
+
     // ---------------- 夹具 ----------------
 
     private static Item Named(string name, string description, QualityType quality)

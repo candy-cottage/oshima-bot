@@ -1,5 +1,6 @@
 using FunGame.Core.Api;
 using FunGame.Core.Entity;
+using FunGame.Core.Library.Constant;
 
 namespace OshimaBot.Gameplay;
 
@@ -30,12 +31,29 @@ public static class ItemSkillRestorer
     /// </summary>
     public static Skill RebuildOne(Skill skill)
     {
+        // 先重建技能里的特效：JSON 物品（OpenItem/OpenSkill）的 Effects 由 SkillConverter
+        // 还原成基类 Effect，OnEffectGained 空实现 —— 装备后被动属性完全不生效。
+        RebuildEffects(skill);
+
         Skill concrete = skill.Copy();
         if (concrete.GetType() == typeof(Skill)) return skill;   // 工厂不认，保留原技能
         concrete.Name = skill.Name;
         concrete.Description = skill.Description;
         concrete.Level = skill.Level;
         return concrete;
+    }
+
+    /// <summary>把技能里的基类 Effect 经工厂重建为具体类（Effect.Copy 内部走 Factory.GetInstance）。</summary>
+    private static void RebuildEffects(Skill skill)
+    {
+        if (skill.Effects.Count == 0) return;
+        Effect[] baseEffects = [.. skill.Effects];
+        skill.Effects.Clear();
+        foreach (Effect effect in baseEffects)
+        {
+            Effect concrete = effect.Copy(skill);
+            skill.Effects.Add(concrete.GetType() == typeof(Effect) ? effect : concrete);
+        }
     }
 
     /// <summary>
@@ -51,11 +69,16 @@ public static class ItemSkillRestorer
         foreach (Skill skill in rebuilt) skills.Add(skill);
     }
 
-    /// <summary>若物品是魔法卡包，就地为它重建技能（技能组可直接替换，不需要换物品引用）。</summary>
+    /// <summary>
+    /// 装备类物品（卡包/武器/防具/鞋子/饰品）就地为它重建技能与特效。
+    /// JSON 物品（如 CalfSocks-圣诞限定）的被动特效是基类 Effect，不重建就完全没有属性加成。
+    /// </summary>
     public static Item? RestoreFor(Item? item)
     {
         if (item is null) return null;
-        if (item.ItemType == FunGame.Core.Library.Constant.ItemType.MagicCardPack)
+        ItemType type = item.ItemType;
+        if (type is ItemType.MagicCardPack or ItemType.Weapon or ItemType.Armor
+            or ItemType.Shoes or ItemType.Accessory)
             item.Skills = Rebuild(item.Skills);
         return item;
     }
