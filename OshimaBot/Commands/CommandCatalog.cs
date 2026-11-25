@@ -1638,10 +1638,6 @@ public static class CommandCatalog
             return CommandReplies.Error("已有模拟正在运行", "没有启动新的模拟", "请等待上一次模拟结束后重试", "/上次的日志");
         }
         deps.Logger.LogInformation("模拟完成：Seed={Seed}, Duration={Duration}", result.Seed, result.Duration);
-        if (context.UserId > 0 && deps.Players is not null)
-        {
-            await deps.Players.RecordSimulationAsync(context.UserId, context.CancellationToken);
-        }
         return SimulationReplies.Brief(result.Messages, 1, $"/{context.Verb}", result.Seed);
     }
 

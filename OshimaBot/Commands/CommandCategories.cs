@@ -26,13 +26,23 @@ public static class CommandCategories
     public const string Activity = "活动帮助";
     public const string Shop = "商店帮助";
 
+    /// <summary>
+    /// 不出现在帮助里的指令：FunGame 模拟产生的个人/团队胜率与评分，只反映模拟战绩，
+    /// 与玩家养成的「排行榜」无关，暴露在帮助里会误导（用户 2026-11-25 明确要求移除）。
+    /// 命令本体保留，管理员/调试仍可直接调用。
+    /// </summary>
+    public static readonly IReadOnlySet<string> HiddenFromHelp = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "rank-win", "rank-team-win", "rank-rating", "rank-team-rating"
+    };
+
     /// <summary>某类帮助的简介，主菜单里给玩家一句说明。</summary>
     public static string Description(string category) => category switch
     {
         Archive => "建档、存档备份与还原",
         Character => "角色养成、装备、小队",
         Item => "背包、物品使用与分解",
-        Battle => "战斗模拟、资料查询与排行",
+        Battle => "战斗、资料查询与排行",
         Play => "签到抽卡、探索、房间与私信",
         Club => "社团创建、成员与任务",
         Activity => "活动、任务板与赛马",

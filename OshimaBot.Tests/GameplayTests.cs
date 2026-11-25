@@ -422,14 +422,15 @@ public sealed class GameplayTests
     }
 
     [Fact]
-    public async Task SimulationProgress_AdvancesQuest()
+    public async Task DailyQuests_ExcludeSimulation()
     {
         using GameplayDatabase db = new();
         IPlayerService players = db.Get<IPlayerService>();
 
-        Assert.True((await players.RecordSimulationAsync(UserId)).Ok);
-        Assert.Equal(1, (await players.GetQuestsAsync(UserId))[1].Status);
-        Assert.True((await players.ClaimQuestAsync(UserId, 2)).Ok);
+        // 用户要求移除「完成一次战斗模拟」每日任务：只剩签到与抽卡。
+        IReadOnlyList<QuestEntry> quests = await players.GetQuestsAsync(UserId);
+        Assert.Equal(2, quests.Count);
+        Assert.DoesNotContain(quests, q => q.Name.Contains("模拟", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -481,6 +482,23 @@ public sealed class GameplayTests
         Assert.Equal(2, await verifyContext.Users.CountAsync());
         Assert.Equal(2, await verifyContext.UserIdentities.CountAsync(x => x.Provider == "apikey"));
         Assert.Equal(0, await verifyContext.ApiKeys.CountAsync(x => x.UserId == null));
+    }
+
+    [Fact]
+    public void FortuneTexts_MatchLegacyDailyConfig()
+    {
+        // 旧版 rainbot/daily.json：大吉9 中吉7 吉8 末吉9 凶7 大凶3 = 43 条... 以实际搬运数为准。
+        IReadOnlyList<string> all = GameplayRules.FortuneTexts;
+        Assert.Equal(43, all.Count);
+        Assert.All(all, text =>
+        {
+            Assert.StartsWith("——", text);
+            Assert.Contains("今天的幸运物是：", text, StringComparison.Ordinal);
+            Assert.Contains('\n', text);           // 旧版是多行长文案，不是一句话
+        });
+        // 六档都在池里
+        foreach (string tier in new[] { "大吉", "中吉", "吉", "末吉", "凶", "大凶" })
+            Assert.Contains(all, text => text.StartsWith($"——{tier}——", StringComparison.Ordinal));
     }
 
     [Fact]

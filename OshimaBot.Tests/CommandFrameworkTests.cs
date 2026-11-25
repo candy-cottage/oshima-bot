@@ -148,7 +148,8 @@ public sealed class CommandFrameworkTests
         string allHelp = "";
         foreach (string category in CommandCategories.Order)
         {
-            IReadOnlyList<ICommand> inCategory = [.. registry.All.Where(c => CommandCategories.CategoryOf(c) == category)];
+            IReadOnlyList<ICommand> inCategory = [.. registry.All.Where(c =>
+                CommandCategories.CategoryOf(c) == category && !CommandCategories.HiddenFromHelp.Contains(c.Key))];
             int pages = Math.Max(1, (inCategory.Count + CommandCategories.HelpPageSize - 1) / CommandCategories.HelpPageSize);
             for (int page = 1; page <= pages; page++)
             {
@@ -157,7 +158,7 @@ public sealed class CommandFrameworkTests
                 allHelp += MarkdownText.Decode(reply!.Markdown!.Content!);
             }
         }
-        foreach (ICommand command in registry.All)
+        foreach (ICommand command in registry.All.Where(c => !CommandCategories.HiddenFromHelp.Contains(c.Key)))
         {
             Assert.Contains(command.Name, allHelp, StringComparison.Ordinal);
         }
@@ -193,7 +194,8 @@ public sealed class CommandFrameworkTests
         List<string> inserts = [];
         foreach (string category in CommandCategories.Order)
         {
-            IReadOnlyList<ICommand> inCategory = [.. registry.All.Where(c => CommandCategories.CategoryOf(c) == category)];
+            IReadOnlyList<ICommand> inCategory = [.. registry.All.Where(c =>
+                CommandCategories.CategoryOf(c) == category && !CommandCategories.HiddenFromHelp.Contains(c.Key))];
             int pages = Math.Max(1, (inCategory.Count + CommandCategories.HelpPageSize - 1) / CommandCategories.HelpPageSize);
             for (int page = 1; page <= pages; page++)
             {
@@ -203,9 +205,26 @@ public sealed class CommandFrameworkTests
         }
 
         // text 里只有命令本身，不带 @ —— 客户端自动补空格，玩家直接填参数即可。
-        foreach (ICommand command in registry.All)
+        foreach (ICommand command in registry.All.Where(c => !CommandCategories.HiddenFromHelp.Contains(c.Key)))
         {
             Assert.Contains("/" + command.Name, inserts);
+        }
+    }
+
+    /// <summary>
+    /// 模拟战绩（个人/团队胜率、评分）和玩家养成无关，不在帮助里露出；命令本体保留可调用。
+    /// </summary>
+    [Fact]
+    public void Help_HidesSimulationRecordCommands()
+    {
+        (_, CommandRegistry registry, _, _) = CreateRouter();
+
+        string battleHelp = string.Concat(Enumerable.Range(1, 4)
+            .Select(p => CommandReplies.HelpCategory(registry, CommandCategories.Battle, p).Markdown!.Content!));
+        foreach (string key in CommandCategories.HiddenFromHelp)
+        {
+            Assert.DoesNotContain("/" + key, battleHelp, StringComparison.OrdinalIgnoreCase);
+            Assert.NotNull(registry.FindByKey(key));   // 本体仍在注册表，调试可用
         }
     }
 

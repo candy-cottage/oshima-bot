@@ -102,7 +102,6 @@ public interface IPlayerService
     Task<ActionResult> SquadAsync(long userId, string operation, int index, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<QuestEntry>> GetQuestsAsync(long userId, CancellationToken cancellationToken = default);
     Task<ActionResult> ClaimQuestAsync(long userId, int index, CancellationToken cancellationToken = default);
-    Task<ActionResult> RecordSimulationAsync(long userId, CancellationToken cancellationToken = default);
     Task<string> GetNoticeAsync(CancellationToken cancellationToken = default);
     Task<string> GetFortuneAsync(long userId, CancellationToken cancellationToken = default);
 }
@@ -1764,14 +1763,6 @@ public sealed class PlayerService(
                     $"- 当前金币：{GameplayRules.Money(state.Credits)}　钻石：{GameplayRules.Money(state.Materials)}",
                     "- 已写入账本 ledger"
                 ], ["/每日任务", "/状态"]);
-        }, cancellationToken);
-
-    public Task<ActionResult> RecordSimulationAsync(long userId, CancellationToken cancellationToken = default)
-        => MutateAsync(userId, async (db, _, ct) =>
-        {
-            await AdvanceQuestAsync(db, userId, "simulate", ct);
-            return ActionResult.Success("模拟已计入每日任务", "「完成一次战斗模拟」进度 +1",
-                [], ["/每日任务"]);
         }, cancellationToken);
 
     // ---------------- 内部工具 ----------------

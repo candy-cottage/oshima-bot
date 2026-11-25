@@ -3,6 +3,7 @@ using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
 using System.Security.Cryptography;
 using System.Text;
+using FortunePool = OshimaBot.Content.Others.FortuneTexts;
 
 namespace OshimaBot.Gameplay;
 
@@ -85,16 +86,11 @@ public static class GameplayRules
     /// </summary>
     public const int SquadSize = 4;
 
-    public static readonly IReadOnlyList<string> FortuneTexts =
-    [
-        "大吉 · 今天适合孤身深入，意料之外的收获正在等你。",
-        "中吉 · 稳扎稳打，旧线索会连成一条路。",
-        "小吉 · 有人愿意搭把手，别拒绝。",
-        "平 · 雾很厚，但路还在脚下。",
-        "小凶 · 别急着做决定，先看看背包。",
-        "中凶 · 今天不宜逞强，休整也是一种前进。",
-        "大凶 · 收好贵重物品，等雾散了再出门。"
-    ];
+    /// <summary>
+    /// 旧版「我的运势」文案池（6 档 44 条，原样搬自 rainbot/daily.json）。
+    /// 放在内容包 OshimaBot.Content.Others.FortuneTexts，这里保留同名入口供规则层与测试引用。
+    /// </summary>
+    public static IReadOnlyList<string> FortuneTexts => FortunePool.AllTexts;
 
     public const string DefaultNotice =
         "欢迎来到铎京。旧存档未迁移（MySQL 数据已丢失），所有旅人从今天重新开始；" +
@@ -104,7 +100,6 @@ public static class GameplayRules
     public static readonly IReadOnlyList<(string Key, string Name, int Target)> DailyQuests =
     [
         ("signin", "今日签到", 1),
-        ("simulate", "完成一次战斗模拟", 1),
         ("gacha", "进行一次抽卡", 1)
     ];
 

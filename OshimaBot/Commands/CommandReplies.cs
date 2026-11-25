@@ -304,7 +304,8 @@ public static class CommandReplies
                 KeyboardBuilder.CmdButton("物品帮助", "/物品帮助"),
                 KeyboardBuilder.CmdButton("战斗帮助", "/战斗帮助"),
                 KeyboardBuilder.CmdButton("玩法帮助", "/玩法帮助"));
-        return Compose("📖 筽祀牻 · 指令帮助", $"共 {registry.All.Count} 条指令 · / 可省略", lines, null,
+        int visible = registry.All.Count(c => !CommandCategories.HiddenFromHelp.Contains(c.Key));
+        return Compose("📖 筽祀牻 · 指令帮助", $"共 {visible} 条指令 · / 可省略", lines, null,
             keyboardBuilder.Build());
     }
 
@@ -314,7 +315,8 @@ public static class CommandReplies
     /// </summary>
     public static BotReply HelpCategory(CommandRegistry registry, string category, int page)
     {
-        IReadOnlyList<ICommand> commands = [.. registry.All.Where(c => CommandCategories.CategoryOf(c) == category)];
+        IReadOnlyList<ICommand> commands = [.. registry.All.Where(c =>
+            CommandCategories.CategoryOf(c) == category && !CommandCategories.HiddenFromHelp.Contains(c.Key))];
         int total = Math.Max(1, (commands.Count + HelpPageSize - 1) / HelpPageSize);
         int current = Math.Clamp(page, 1, total);
 
