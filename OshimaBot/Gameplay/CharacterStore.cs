@@ -191,6 +191,17 @@ public static class CharacterStore
         {
             CoreCharacter? character = JsonSerializer.Deserialize<CoreCharacter>(row.SnapshotJson, Options);
             if (character is null) return null;
+            // 装备槽里的魔法卡包也带着技能：角色快照不经过 ItemStore.Restore，
+            // 这里同样重建它的技能/特效，否则 /我的角色 里技能描述为空、被动属性不生效。
+            FunGame.Core.Entity.EquipSlot slot = character.EquipSlot;
+            ItemSkillRestorer.RestoreFor(slot.MagicCardPack);
+            ItemSkillRestorer.RestoreFor(slot.Weapon);
+            ItemSkillRestorer.RestoreFor(slot.Armor);
+            ItemSkillRestorer.RestoreFor(slot.Shoes);
+            ItemSkillRestorer.RestoreFor(slot.Accessory1);
+            ItemSkillRestorer.RestoreFor(slot.Accessory2);
+            // 装备卡包时 Core 把卡包技能也 Add 进角色 Skills，详情 GetInfo 渲染的是这份副本。
+            ItemSkillRestorer.RestoreCharacterSkills(character.Skills);
             character.User = new FunGame.Core.Entity.User(row.UserId);
             // 懒补签：老存档（本切片之前建的）没挂签名技能，读出来时补上，下一次 Sync 就会落库。
             AttachSignatureSkills(character);

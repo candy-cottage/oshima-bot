@@ -319,6 +319,10 @@ public sealed class ItemFlowTests
         CharacterDetail afterEquip = (await players.GetCharacterDetailAsync(UserId, 1))!;
         Assert.False(string.Join("|", beforeEquip.Stats) == string.Join("|", afterEquip.Stats),
             "装备卡包后角色属性应变化（被动 ExSTR/ExAGI/ExINT 生效）");
+        // 角色详情重新读库，装备槽里的卡包技能必须经工厂重建，否则「技能描述：」后为空。
+        Assert.Contains("【魔法】", afterEquip.FullInfo);
+        foreach (string line in afterEquip.FullInfo.Split('\n').Where(x => x.Contains("技能描述：", StringComparison.Ordinal)))
+            Assert.True(line["技能描述：".Length..].Trim().Length > 0, $"技能描述不应为空：{line}");
         ActionResult unequipped = await players.UnequipAsync(UserId, "magiccardpack");
         Assert.True(unequipped.Ok, unequipped.Title);
 

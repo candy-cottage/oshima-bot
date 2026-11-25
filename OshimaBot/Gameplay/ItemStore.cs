@@ -307,10 +307,8 @@ public static class ItemStore
             // 直接还原只会得到基类特效：描述空、AddPassiveEffectToCharacter 返回空（卡包装备无加成）。
             // 正解同原版 GetUser 的 CharacterBuilder：用 Skill.Copy 经**技能工厂**重建具体技能，
             // 具体技能构造函数重新 new 出自己的特效类（纯数值回复生命等），行为与描述一并恢复。
-            // 只对魔法卡包重建技能：卡包的魔法技能描述/被动属性必须靠具体类才能生效。
-            // 其它物品（武器/饰品/消耗品）保持基类技能，避免动摇模拟的确定性数值。
-            if (restored.ItemType == FunGame.Core.Library.Constant.ItemType.MagicCardPack)
-                restored.Skills = RebuildSkillGroup(restored.Skills);
+            // 魔法卡包的技能经工厂重建（共用 helper，角色装备槽也走它）。
+            ItemSkillRestorer.RestoreFor(restored);
 
             if (restored.ItemType != FunGame.Core.Library.Constant.ItemType.GiftBox) return restored;
             return restored.Copy(true, true, true, true, FunGameService.AllItems, FunGameService.AllSkills);
@@ -321,28 +319,4 @@ public static class ItemStore
         }
     }
 
-    /// <summary>
-    /// 用技能工厂重建整组技能：每个 Skill.Copy() 走 Factory.GetInstance&lt;Skill&gt;，
-    /// 具体技能类的构造函数会重新创建自己的特效实例。工厂造不出来的（动态/未知技能）保留原技能。
-    /// </summary>
-    private static SkillGroup RebuildSkillGroup(SkillGroup source)
-    {
-        SkillGroup result = new();
-        if (source.Active is not null) result.Active = RebuildSkill(source.Active);
-        result.Passives = [.. source.Passives.Select(RebuildSkill)];
-        result.Magics = [.. source.Magics.Select(RebuildSkill)];
-        return result;
-    }
-
-    private static Skill RebuildSkill(Skill skill)
-    {
-        Skill concrete = skill.Copy();
-        if (concrete.GetType() == typeof(Skill)) return skill;   // 工厂不认，保留原技能
-        // 具体技能类的名字/描述可能是派生展示值（合成卡包的「火之矢 +1」），
-        // Copy 用 AllSkills 模板覆盖了它们 —— 以存档快照为准恢复。
-        concrete.Name = skill.Name;
-        concrete.Description = skill.Description;
-        concrete.Level = skill.Level;
-        return concrete;
-    }
 }
