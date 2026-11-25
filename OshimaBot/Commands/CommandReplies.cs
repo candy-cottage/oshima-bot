@@ -53,14 +53,31 @@ public static class CommandReplies
         {
             // 正文与「可执行」之间加细分割线，四段式的最后一段不再糊在列表末尾。
             builder.AppendLine().AppendLine(QQMarkdown.Divider());
-            foreach (string action in links) builder.AppendLine(QQCmdTag.CmdInput(action));
+            foreach (string action in links)
+            {
+                // 「填入指令|显示文案」：text 只给命令本体，show 展示参数占位，
+                // 避免点击后把示例参数（如 /查角色 1）真的填进去。
+                int bar = action.IndexOf('|');
+                builder.AppendLine(bar < 0
+                    ? QQCmdTag.CmdInput(action)
+                    : QQCmdTag.CmdInput(action[..bar], action[(bar + 1)..]));
+            }
         }
         return BotReply.FromMarkdown(builder.ToString().TrimEnd(), keyboard);
     }
 
-    /// <summary>「没有参数、点一下就发」的指令：/状态、/背包。带空格的视为带参数。</summary>
+    /// <summary>
+    /// 「点一下就发」的指令：无参数的 /状态、/背包，以及少数「参数已定、无需编辑」的入口
+    /// （如装备成功后的 /我的角色 @N —— 它指向刚装好装备的那个角色，玩家不必再填编号）。
+    /// 其余带参数的保留为链接，让玩家自己补参数。
+    /// </summary>
     internal static bool IsGenericCommand(string action)
-        => action.Length > 1 && action[0] == '/' && !action.Contains(' ');
+        => action.Length > 1 && action[0] == '/'
+           && (!action.Contains(' ') || action.StartsWith("/我的角色 @", StringComparison.Ordinal));
+
+    /// <summary>按钮短标签：带序号的「我的角色」缩成「角色」，其余去掉开头的 /。</summary>
+    private static string ButtonLabel(string command)
+        => command.StartsWith("/我的角色 @", StringComparison.Ordinal) ? "角色" : command.TrimStart('/');
 
     /// <summary>把一串通用指令排成按钮（每行 5 个）。</summary>
     internal static KeyboardMessage BuildButtonRow(IReadOnlyList<string> commands)
@@ -70,13 +87,13 @@ public static class CommandReplies
         {
             builder.AddButtons(KeyboardBuilder.MaxButtonsPerRow,
                 [.. commands.Skip(offset).Take(KeyboardBuilder.MaxButtonsPerRow)
-                    .Select(item => KeyboardBuilder.CmdButton(item.TrimStart('/'), item))]);
+                    .Select(item => KeyboardBuilder.CmdButton(ButtonLabel(item), item))]);
         }
         return builder.Build();
     }
 
     /// <summary>错误回复固定三段：发生了什么 / 没有发生什么 / 下一步怎么做。</summary>
-    public static BotReply Error(string what, string notHappened, string next, string? action = null)
+    public static BotReply Error(string what, string notHappened, string next, params string[] actions)
         => Compose("⚠️ 指令未能完成", null,
         [
             QQCmdTag.LinkCommands(QQMarkdown.Escape(what)),
@@ -84,7 +101,7 @@ public static class CommandReplies
             $"**没有发生**：{QQMarkdown.Escape(notHappened)}",
             $"**下一步**：{QQCmdTag.LinkCommands(QQMarkdown.Escape(next))}"
         ],
-        action is null ? null : [action]);
+        actions);
 
     /// <summary>查询类结果：标题 + 状态 + 代码块正文 + 行动指令（可选键盘）。</summary>
     public static BotReply Detail(string title, string body, string? status = null,
@@ -221,7 +238,7 @@ public static class CommandReplies
             ? Compose(result.Title, result.Status, result.Lines, result.Actions)
             : Error(result.Title, result.Status,
                 result.Lines.FirstOrDefault() ?? "稍后重试，或输入 /帮助 查看用法",
-                result.Actions.FirstOrDefault());
+                [.. result.Actions]);
 
     /// <summary>Markdown 列表分页（不包代码块，保留 - / @编号 的排版），附翻页指令与按钮。</summary>
     public static BotReply ListPage(

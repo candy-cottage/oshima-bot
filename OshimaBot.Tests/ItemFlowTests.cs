@@ -313,6 +313,9 @@ public sealed class ItemFlowTests
         CharacterDetail beforeEquip = (await players.GetCharacterDetailAsync(UserId, 1))!;
         ActionResult equipped = await players.EquipAsync(UserId, 1);
         Assert.True(equipped.Ok, equipped.Title);
+        Assert.Contains("魔法卡包 槽", equipped.Status);                 // 槽位用 Core.ItemSet 中文名
+        Assert.Contains("/我的角色 @1", equipped.Actions);               // 「角色」按钮回到玩家角色，不是查模板
+        Assert.DoesNotContain(equipped.Actions, x => x == "/角色");
         CharacterDetail afterEquip = (await players.GetCharacterDetailAsync(UserId, 1))!;
         Assert.False(string.Join("|", beforeEquip.Stats) == string.Join("|", afterEquip.Stats),
             "装备卡包后角色属性应变化（被动 ExSTR/ExAGI/ExINT 生效）");

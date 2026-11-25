@@ -994,11 +994,18 @@ public sealed class PlayerService(
                 // 必须原样回背包；AddAsync 会按 CatalogId 重建空壳，把类型和技能全丢。
                 ItemStore.AddSnapshot(db, userId, replaced, replaced.Id.ToString(CultureInfo.InvariantCulture));
             }
+            // 槽位名走 Core 的 ItemSet 翻译，不再把英文枚举值直接暴露给玩家。
+            string slotName = ItemSet.GetEquipSlotTypeName(item.Item.EquipSlotType);
+            // 「角色」按钮要回到玩家自己的角色详情（/我的角色 @N），不是内容包模板查询（/角色）。
+            int mainIndex = (await AllCharactersAsync(db, userId, ct)).FindIndex(x => x.Id == main.Id) + 1;
+            string allSlots = string.Join(" / ", Enum.GetValues<EquipSlotType>()
+                .Where(x => x != EquipSlotType.None)
+                .Select(ItemSet.GetEquipSlotTypeName));
             return ActionResult.Success("🛡️ 装备成功",
-                $"{name} → {main.Name} 的 {item.Item.EquipSlotType} 槽"
+                $"{name} → {main.Name} 的 {slotName} 槽"
                 + (replaced is null ? "" : $"（换下 {replaced.Name} 已回背包）"),
-                ["- 槽位由物品自身决定：Weapon / Armor / Shoes / Accessory1 / Accessory2 / MagicCardPack"],
-                ["/角色", "/背包", "/状态"]);
+                [$"- 槽位由物品自身决定：{allSlots}"],
+                [mainIndex > 0 ? $"/我的角色 @{mainIndex}" : "/我的角色", "/背包", "/状态"]);
         }, cancellationToken);
 
     public Task<ActionResult> UnequipAsync(long userId, string slot, CancellationToken cancellationToken = default)

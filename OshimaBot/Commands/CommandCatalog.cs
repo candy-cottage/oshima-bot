@@ -1679,8 +1679,12 @@ public static class CommandCatalog
     {
         if (string.IsNullOrWhiteSpace(result))
         {
+            // 「下一步」同时给两条：查内容包角色模板、查玩家自己的角色。
+            // 链接 show 展示参数占位，点击只填命令本体 —— 不再把示例编号（如 1）当成参数填进去。
             return CommandReplies.Error(fallback, "查询没有返回内容",
-                "检查参数后重试，或输入 /帮助 查看用法", actions.FirstOrDefault() ?? "/帮助");
+                "检查参数后重试；查模板用 /查角色，查自己的角色用 /我的角色",
+                "/查角色 |/查角色 <编号或名称>（内容包模板）",
+                "/我的角色 |/我的角色 @编号（你自己的角色）");
         }
         // 翻页命令保留原参数，例如 /查技能 123 p2，否则第二页会丢查询目标。
         string command = $"/{context.Verb} {context.ArgumentText}".TrimEnd();

@@ -68,6 +68,26 @@ public sealed class GameplayCommandTests
     }
 
     [Fact]
+    public async Task Router_UnknownCharacterShowsTwoHintsWithPlaceholders()
+    {
+        using GameplayCommandDatabase db = new();
+        CommandRouter router = db.CreateRouter();
+
+        BotReply reply = (await RouteReplyAsync(router, "/查角色 99999"))!;
+        string markdown = reply.Markdown!.Content!;
+        string decoded = MarkdownText.Decode(markdown);
+
+        // 两种语义都给：内容包模板 / 玩家自己的角色。
+        Assert.Contains("内容包模板", decoded);
+        Assert.Contains("你自己的角色", decoded);
+        // show 展示参数占位，点击只填命令本体 —— 不把示例编号真的填进去。
+        List<string> inserts = MarkdownText.Inserts(markdown);
+        Assert.Contains("/查角色 ", inserts);
+        Assert.Contains("/我的角色 ", inserts);
+        Assert.DoesNotContain("/查角色 1", inserts);
+    }
+
+    [Fact]
     public async Task Router_ClaimWithoutIndexClaimsAll()
     {
         using GameplayCommandDatabase db = new();
