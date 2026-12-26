@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Regions;
 using OshimaBot.Game.Services;
 using OshimaBot.Gameplay;
 

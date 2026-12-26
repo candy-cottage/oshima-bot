@@ -1,4 +1,4 @@
-namespace OshimaBot.Content.Others;
+namespace OshimaBot.Gameplay;
 
 /// <summary>
 /// 旧版「我的运势」文案（原样搬运自 FunGame.Legacy 的 configs/rainbot/daily.json，

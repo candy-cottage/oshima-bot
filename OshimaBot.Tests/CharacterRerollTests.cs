@@ -47,7 +47,7 @@ public sealed class CharacterRerollTests
 
         for (int i = 0; i < 300; i++)
         {
-            OshimaBot.Content.Characters.CustomCharacter character =
+            Milimoe.OshimaGameModules.Characters.CustomCharacter character =
                 new(CharacterStore.CustomCharacterId, $"测试{i}");
 
             Assert.InRange(character.InitialATK, 15, 25);

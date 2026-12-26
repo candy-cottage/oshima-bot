@@ -1,5 +1,5 @@
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Regions;
 using OshimaBot.Game.Services;
 
 namespace OshimaBot.Gameplay;
@@ -159,9 +159,9 @@ public static class ForgeRules
         if (equipment.Count > 0) return equipment[random.Next(equipment.Count)].Copy();
 
         OshimaRegion? region = FunGameService.Regions.OfType<OshimaRegion>().FirstOrDefault(r => r.Id == regionId);
-        List<Content.Items.RegionItem> crops = region is null
+        List<Milimoe.OshimaGameModules.Items.RegionItem> crops = region is null
             ? []
-            : [.. region.RegionCrops.Where(c => c.QualityType == quality)];
+            : [.. region.RegionCrops().Where(c => c.QualityType == quality)];
         return crops.Count == 0 ? null : crops[random.Next(crops.Count)].Copy();
     }
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using FunGame.Core.Api;
 using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Items;
+using Milimoe.OshimaGameModules.Items;
 
 namespace OshimaBot.Gameplay;
 

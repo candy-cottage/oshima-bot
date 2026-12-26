@@ -1,7 +1,7 @@
 using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Effects;
-using OshimaBot.Content.Effects.OpenEffects;
+using Milimoe.OshimaGameModules.Effects;
+using Milimoe.OshimaGameModules.Effects.OpenEffects;
 using OshimaBot.Game.Combat;
 using OshimaBot.Game.Services;
 using Xunit;

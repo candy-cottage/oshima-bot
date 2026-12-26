@@ -3,11 +3,11 @@ using FunGame.Core.Api;
 using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
 using FunGame.Core.Model.PrefabricatedEntity;
-using OshimaBot.Content.Characters;
-using OshimaBot.Content.Effects.OpenEffects;
-using OshimaBot.Content.Items;
-using OshimaBot.Content.Skills;
-using OshimaBot.Content.Others;
+using Milimoe.OshimaGameModules.Characters;
+using Milimoe.OshimaGameModules.Effects.OpenEffects;
+using Milimoe.OshimaGameModules.Items;
+using Milimoe.OshimaGameModules.Skills;
+using Milimoe.OshimaGameModules.Others;
 
 namespace OshimaBot.Game.Services
 {
@@ -50,7 +50,7 @@ namespace OshimaBot.Game.Services
             Characters.Add(new Ryuko());
             Characters.Add(new TheGodK());
 
-            Regions.AddRange(OshimaBot.Content.Regions.OshimaRegions.CreateAll());
+            Regions.AddRange(OshimaRegions.CreateAll());
 
             Skills.AddRange([new 疾风步(), new 助威(), new 挑拨(), new 绞丝棍(), new 金刚击(), new 旋风轮(), new 双连击(), new 绝影(), new 胧(), new 魔眼(),
                 new 天堂之吻(), new 回复弹(), new 养命功(), new 镜花水月(), new 剑风闪(), new 鲨鱼锚击(), new 疾走(), new 闪现(),

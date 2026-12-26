@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using OshimaBot.Data;
 using OshimaBot.Data.Core;
-using OshimaBot.Content.Items;
+using Milimoe.OshimaGameModules.Items;
 using OshimaBot.Game.Services;
 using OshimaBot.Gameplay;
 using OshimaBot.Models;

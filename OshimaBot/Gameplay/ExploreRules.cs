@@ -1,7 +1,25 @@
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Regions;
 
 namespace OshimaBot.Gameplay;
+
+/// <summary>
+/// 探索结果类型（照搬旧版 <c>Oshima.Core.Constant.ExploreResult</c>）。
+/// <para>决定探索结算时走「无事发生 / 战斗 / 拾得 / 事件」哪一支。</para>
+/// </summary>
+public enum ExploreResult
+{
+    /// <summary>普通：什么都不发生，只有剧情文本。</summary>
+    General,
+    /// <summary>空手而归。</summary>
+    Nothing,
+    /// <summary>遭遇战斗。</summary>
+    Fight,
+    /// <summary>获得物品。</summary>
+    Earned,
+    /// <summary>触发事件。</summary>
+    Event
+}
 
 /// <summary>
 /// 探索规则（旧版 <c>FunGameConstant.MaxExploreTimes / ExploreTime / ExploreResultProbabilities</c>

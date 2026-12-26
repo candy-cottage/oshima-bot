@@ -53,7 +53,7 @@ public static class CombatUnits
     private static CoreCharacter FromCustom(PlayerCharacter player)
     {
         CoreCharacter source = player.Core;
-        CoreCharacter battle = new OshimaBot.Content.Characters.CustomCharacter(
+        CoreCharacter battle = new Milimoe.OshimaGameModules.Characters.CustomCharacter(
             CharacterStore.CustomCharacterId, player.Name, nickname: player.Name);
 
         battle.PrimaryAttribute = source.PrimaryAttribute;

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 using OshimaBot.Data;
 using OshimaBot.Data.Core;
 using OshimaBot.Data.Entities;
-using OshimaBot.Content.Items;
+using Milimoe.OshimaGameModules.Items;
 using OshimaBot.Game.Services;
 using OshimaBot.Gameplay;
 using FunGame.Core.Entity;

@@ -12,12 +12,12 @@
 |---|---|
 | `OshimaBot` | ASP.NET Core WebAPI、QQ 事件管线、消息层、指令框架、玩法仓储、数据层 |
 | `OshimaBot.Game` | `FunGameService` 内容目录、模拟器、运行态上下文、统计仓储接口 |
-| `OshimaBot.Content` | 18 角色 / 118 技能 / 198 物品的内容定义 |
+| `OshimaGameModule-v3`（外部） | 独立模组工程（`../../FunGame/OshimaGameModule-v3`）：角色 / 技能 / 物品 / 地区等静态内容定义 |
 | `OshimaBot.Tests` | xunit 单测（144 条，含真实 SQLite 端到端与 10 个 Golden Fixture） |
 
 目录要点：`Commands/`（显式 `CommandCatalog` + Router）、`Messaging/`（QQ Markdown / 按钮 / 发送）、`Gameplay/`（规则、玩家存档、经济）、`Data/`（DbContext / Migration）、`Security/`（验签、身份、ApiKey）、`Services/Gateway/`（WebSocket 网关）。
 
-> `OshimaBot.slnx` 以相对路径引用仓库外的 `../../FunGame/FunGame.Core/src/FunGame.Core.csproj`；换机器或公开仓库前需改为子模块 / 包引用。
+> `OshimaBot.slnx` 以相对路径引用仓库外的 `../../FunGame/FunGame.Core/src/FunGame.Core.csproj` 与 `../../FunGame/OshimaGameModule-v3/OshimaGameModules-v3.csproj`；换机器或公开仓库前需改为子模块 / 包引用。
 
 ## 快速开始
 

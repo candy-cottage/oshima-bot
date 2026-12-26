@@ -1,6 +1,6 @@
 using FunGame.Core.Entity;
 using FunGame.Core.Model.Queue;
-using OshimaBot.Content.Others;
+using Milimoe.OshimaGameModules.Others;
 
 namespace OshimaBot.Game.Combat;
 

@@ -1,6 +1,9 @@
 using FunGame.Core.Entity;
+using Milimoe.OshimaGameModules.Items;
+using Milimoe.OshimaGameModules.Regions;
+using Milimoe.OshimaGameModules.Units;
 
-namespace OshimaBot.Content.Regions;
+namespace OshimaBot.Game.Services;
 
 /// <summary>
 /// 地区注册表（旧版由 <c>FunGameService.Regions</c> 装载 <c>OshimaModules/Regions/*</c>）。
@@ -34,4 +37,25 @@ public static class OshimaRegions
 
     public static OshimaRegion? FindByName(IEnumerable<OshimaRegion> regions, string name)
         => regions.FirstOrDefault(r => string.Equals(r.Name, name, StringComparison.Ordinal));
+}
+
+/// <summary>
+/// <see cref="OshimaRegion"/> 的只读视图辅助（原先随内容层 <c>OshimaRegion</c> 提供，内容层独立后保留在应用侧）。
+/// </summary>
+public static class OshimaRegionExtensions
+{
+    /// <summary>本地区的全部剧情，按「连续 → 即时 → 渐进」拼接。</summary>
+    public static IEnumerable<KeyValuePair<string, QuestExploration>> AllQuests(this OshimaRegion region)
+        => region.ContinuousQuestList.Concat(region.ImmediateQuestList).Concat(region.ProgressiveQuestList);
+
+    /// <summary>给渲染层用的角色/单位/掉落名字快照（不暴露实体集合本身）。</summary>
+    public static IEnumerable<string> BossNames(this OshimaRegion region) => region.Characters.Select(c => c.Name);
+
+    public static IEnumerable<string> UnitNames(this OshimaRegion region) => region.Units.Select(u => u.Name);
+
+    public static IEnumerable<RegionItem> RegionCrops(this OshimaRegion region) => region.Crops.OfType<RegionItem>();
+
+    public static IEnumerable<RegionUnit> RegionUnits(this OshimaRegion region) => region.Units.OfType<RegionUnit>();
+
+    public static IEnumerable<RegionCharacter> RegionCharacters(this OshimaRegion region) => region.Characters.OfType<RegionCharacter>();
 }

@@ -125,7 +125,7 @@ public static class CharacterStore
     /// </summary>
     public static PlayerCharacter CreateCustom(BotDbContext db, long userId, string nickname)
     {
-        CoreCharacter character = new OshimaBot.Content.Characters.CustomCharacter(
+        CoreCharacter character = new Milimoe.OshimaGameModules.Characters.CustomCharacter(
             CustomCharacterId, nickname, nickname: nickname);
         character.Guid = Guid.NewGuid();
         character.Level = 1;
@@ -138,7 +138,7 @@ public static class CharacterStore
 
     /// <summary>
     /// 把主属性校正为三围里最高的那一项（旧版 <c>SetCharacterPrimaryAttribute</c>）。
-    /// <para><see cref="OshimaBot.Content.Characters.CustomCharacter"/> 的构造函数是「先随机主属性、再随机分配三围」，
+    /// <para><see cref="Milimoe.OshimaGameModules.Characters.CustomCharacter"/> 的构造函数是「先随机主属性、再随机分配三围」，
     /// 两者可能对不上；建档与重随时统一按实际三围校正。</para>
     /// </summary>
     public static void NormalizePrimaryAttribute(CoreCharacter character)

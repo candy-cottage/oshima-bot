@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using OshimaBot.Content.Others;
+using Milimoe.OshimaGameModules.Others;
 using OshimaBot.Data;
 using OshimaBot.Data.Entities;
 

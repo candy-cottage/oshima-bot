@@ -3,7 +3,7 @@ using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
 using System.Security.Cryptography;
 using System.Text;
-using FortunePool = OshimaBot.Content.Others.FortuneTexts;
+using FortunePool = OshimaBot.Gameplay.FortuneTexts;
 
 namespace OshimaBot.Gameplay;
 
@@ -88,7 +88,7 @@ public static class GameplayRules
 
     /// <summary>
     /// 旧版「我的运势」文案池（6 档 44 条，原样搬自 rainbot/daily.json）。
-    /// 放在内容包 OshimaBot.Content.Others.FortuneTexts，这里保留同名入口供规则层与测试引用。
+    /// 运势文案现已回归应用层 OshimaBot.Gameplay.FortuneTexts，这里保留同名入口供规则层与测试引用。
     /// </summary>
     public static IReadOnlyList<string> FortuneTexts => FortunePool.AllTexts;
 

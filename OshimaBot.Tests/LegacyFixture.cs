@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Regions;
 using OshimaBot.Game.Combat;
 using OshimaBot.Game.Services;
 using OshimaBot.Gameplay;

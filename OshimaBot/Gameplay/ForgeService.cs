@@ -3,8 +3,8 @@ using System.Text.Json;
 using FunGame.Core.Library.Constant;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using OshimaBot.Content.Items;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Items;
+using Milimoe.OshimaGameModules.Regions;
 using OshimaBot.Data;
 using OshimaBot.Data.Entities;
 using OshimaBot.Game.Services;
@@ -438,7 +438,7 @@ public sealed class ForgeService(
         foreach (OshimaRegion region in FunGameService.Regions.OfType<OshimaRegion>())
         {
             if (region.Id == 0) continue;
-            if (region.RegionCrops.Any(c => string.Equals(c.Name, name, StringComparison.Ordinal)))
+            if (region.RegionCrops().Any(c => string.Equals(c.Name, name, StringComparison.Ordinal)))
             {
                 return (region.Id, region.Difficulty);
             }
@@ -448,7 +448,7 @@ public sealed class ForgeService(
 
     private static RegionItem? FindCrop(string name)
         => FunGameService.Regions.OfType<OshimaRegion>()
-            .SelectMany(region => region.RegionCrops)
+            .SelectMany(region => region.RegionCrops())
             .FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.Ordinal));
 
     private static string RegionName(long regionId)

@@ -1,7 +1,7 @@
 using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Regions;
-using OshimaBot.Content.Units;
+using Milimoe.OshimaGameModules.Regions;
+using Milimoe.OshimaGameModules.Units;
 using OshimaBot.Game.Services;
 using Xunit;
 
@@ -51,10 +51,10 @@ public sealed class RegionContentTests
         Assert.Equal("银辉城", silver.Name);
         Assert.Equal("奇异", silver.Category);
         Assert.Equal(RarityType.FiveStar, silver.Difficulty);
-        Assert.Equal(["失控的悖论引擎", "星辉巨母"], silver.BossNames);
-        Assert.Equal(["星银守卫", "星辉水母"], silver.UnitNames);
-        Assert.Equal(["星银合金", "液态月光", "星辉凝露"], silver.RegionCrops.Select(c => c.Name));
-        Assert.Equal(6, silver.AllQuests.Count());
+        Assert.Equal(["失控的悖论引擎", "星辉巨母"], silver.BossNames());
+        Assert.Equal(["星银守卫", "星辉水母"], silver.UnitNames());
+        Assert.Equal(["星银合金", "液态月光", "星辉凝露"], silver.RegionCrops().Select(c => c.Name));
+        Assert.Equal(6, silver.AllQuests().Count());
         Assert.Equal(5, silver.Areas.Count);
     }
 
@@ -65,8 +65,8 @@ public sealed class RegionContentTests
         OshimaRegion cliff = OshimaRegions.FindByName(OshimaRegions.CreateAll(), "双生月崖")!;
 
         // 光鹰只在永昼出现、浮空岛灵只在永夜出现
-        Assert.Equal(["光鹰", "浮空岛灵"], cliff.UnitNames);
-        RegionUnit eagle = cliff.RegionUnits.First(u => u.Name == "光鹰");
+        Assert.Equal(["光鹰", "浮空岛灵"], cliff.UnitNames());
+        RegionUnit eagle = cliff.RegionUnits().First(u => u.Name == "光鹰");
         Assert.NotEmpty(eagle.GenerationPredicates);
 
         cliff.ChangeWeather("永昼");
@@ -76,7 +76,7 @@ public sealed class RegionContentTests
         Assert.All(eagle.GenerationPredicates, predicate => Assert.False(predicate(cliff)));
 
         // 影玫瑰只在永夜
-        var rose = cliff.RegionCrops.First(c => c.Name == "影玫瑰");
+        var rose = cliff.RegionCrops().First(c => c.Name == "影玫瑰");
         Assert.All(rose.GenerationPredicates, predicate => Assert.True(predicate(cliff)));
     }
 
@@ -91,7 +91,7 @@ public sealed class RegionContentTests
         Assert.Empty(city.Characters);
         Assert.Empty(city.Units);
         Assert.Empty(city.Crops);
-        Assert.Empty(city.AllQuests);      // 商店逻辑没有跟过来（v3 用 StoreCatalog）
+        Assert.Empty(city.AllQuests());      // 商店逻辑没有跟过来（v3 用 StoreCatalog）
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class RegionContentTests
                 Assert.False(string.IsNullOrWhiteSpace(quest.Item), $"{region.Name} / {key} 缺少材料名");
                 Assert.Contains("{0}", quest.Description);
             }
-            Assert.All(region.AllQuests, pair => Assert.False(string.IsNullOrWhiteSpace(pair.Value.Description)));
+            Assert.All(region.AllQuests(), pair => Assert.False(string.IsNullOrWhiteSpace(pair.Value.Description)));
         }
     }
 }

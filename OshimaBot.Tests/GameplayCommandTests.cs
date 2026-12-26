@@ -544,7 +544,7 @@ public sealed class GameplayCommandTests
         string byId = await RouteAsync(router, "/查地区 1");
         Assert.Contains("星银合金", byId);
         Assert.Contains("失控的悖论引擎", byId);
-        Assert.Contains("探索剧情", byId);
+        Assert.Contains("== 任务 ==", byId); // 任务栏由独立内容层 OshimaRegion.ToString 渲染
         Assert.Contains(await RouteAsync(router, "/世界地图"), await RouteAsync(router, "/查地区"));
 
         Assert.Contains("永燃坩埚", await RouteAsync(router, "/查地区 永燃坩埚"));

@@ -1255,7 +1255,7 @@ public sealed class PlayerService(
                     $"重随一次需要 {GameplayRules.CustomRerollCost} 钻石，当前 {state.Materials:0.##}", "/状态");
             }
 
-            Character roll = new OshimaBot.Content.Characters.CustomCharacter(
+            Character roll = new Milimoe.OshimaGameModules.Characters.CustomCharacter(
                 CharacterStore.CustomCharacterId, main.Name, nickname: main.Name);
             CharacterStore.NormalizePrimaryAttribute(roll);
             RerollAttributes attributes = RerollAttributesOf(roll);

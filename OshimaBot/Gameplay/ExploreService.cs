@@ -4,9 +4,9 @@ using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using OshimaBot.Content.Items;
-using OshimaBot.Content.Units;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Items;
+using Milimoe.OshimaGameModules.Units;
+using Milimoe.OshimaGameModules.Regions;
 using OshimaBot.Data;
 using OshimaBot.Data.Entities;
 using OshimaBot.Game.Combat;
@@ -283,7 +283,7 @@ public sealed class ExploreService(
 
             case ExploreResult.Earned:
             {
-                List<RegionItem> crops = [.. region.RegionCrops];
+                List<RegionItem> crops = [.. region.RegionCrops()];
                 if (crops.Count == 0)
                 {
                     long credits = ExploreRules.Credits(stars, party.Count);
@@ -317,7 +317,7 @@ public sealed class ExploreService(
                 bool win = enemies.All(x => x.HP <= 0);
                 if (win)
                 {
-                    List<RegionItem> crops = [.. region.RegionCrops];
+                    List<RegionItem> crops = [.. region.RegionCrops()];
                     if (crops.Count > 0)
                     {
                         int count = ExploreRules.BattleMaterials(stars, party.Count);
@@ -365,8 +365,8 @@ public sealed class ExploreService(
     private List<CoreCharacter> BuildEnemies(OshimaRegion region, int stars)
     {
         List<CoreCharacter> enemies = [];
-        List<RegionUnit> units = [.. region.RegionUnits];
-        List<RegionCharacter> bosses = [.. region.RegionCharacters];
+        List<RegionUnit> units = [.. region.RegionUnits()];
+        List<RegionCharacter> bosses = [.. region.RegionCharacters()];
 
         if (bosses.Count > 0 && random.Next(2) == 1)
         {

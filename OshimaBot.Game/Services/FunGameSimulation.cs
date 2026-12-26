@@ -9,9 +9,9 @@ using FunGame.Core.Library.Constant;
 using FunGame.Core.Model.EffectContext;
 using FunGame.Core.Model.Framework;
 using FunGame.Core.Model.Queue;
-using OshimaBot.Content.Effects.OpenEffects;
-using OshimaBot.Content.Skills;
-using OshimaBot.Content.Others;
+using Milimoe.OshimaGameModules.Effects.OpenEffects;
+using Milimoe.OshimaGameModules.Skills;
+using Milimoe.OshimaGameModules.Others;
 
 namespace OshimaBot.Game.Services
 {

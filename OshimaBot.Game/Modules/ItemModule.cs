@@ -1,7 +1,7 @@
 ﻿using OshimaBot.Game.Constants;
 using FunGame.Core.Api;
 using FunGame.Core.Entity;
-using OshimaBot.Content.Items;
+using Milimoe.OshimaGameModules.Items;
 using IM = FunGame.Core.Library.Module.ItemModule;
 
 namespace OshimaBot.Game.Modules

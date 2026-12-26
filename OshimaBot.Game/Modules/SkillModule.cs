@@ -2,10 +2,10 @@
 using FunGame.Core.Api;
 using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
-using OshimaBot.Content.Effects.ItemEffects;
-using OshimaBot.Content.Effects.OpenEffects;
-using OshimaBot.Content.Items;
-using OshimaBot.Content.Skills;
+using Milimoe.OshimaGameModules.Effects.ItemEffects;
+using Milimoe.OshimaGameModules.Effects.OpenEffects;
+using Milimoe.OshimaGameModules.Items;
+using Milimoe.OshimaGameModules.Skills;
 using SM = FunGame.Core.Library.Module.SkillModule;
 
 namespace OshimaBot.Game.Modules

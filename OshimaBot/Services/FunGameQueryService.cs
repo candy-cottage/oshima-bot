@@ -1,5 +1,5 @@
 using System.Text;
-using OshimaBot.Content.Regions;
+using Milimoe.OshimaGameModules.Regions;
 using OshimaBot.Game.Services;
 using OshimaBot.Gameplay;
 using FunGame.Core.Entity;
@@ -40,7 +40,7 @@ namespace OshimaBot.Services
                 region.Id, region.Name, region.Category,
                 CharacterSet.GetRarityTypeName(region.Difficulty),
                 $"{region.Weather} {region.Temperature}℃",
-                [.. region.RegionCrops.Select(c => c.Name)]))];
+                [.. region.RegionCrops().Select(c => c.Name)]))];
         }
 
         /// <summary>地区详情（旧版 <c>OshimaRegion.ToString</c>）：头目 / 生物 / 材料 / NPC / 区域 / 探索剧情。</summary>

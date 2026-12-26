@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OshimaBot.Content\OshimaBot.Content.csproj" />
+    <ProjectReference Include="..\..\..\FunGame\OshimaGameModule-v3\OshimaGameModules-v3.csproj" />
   </ItemGroup>
 
 </Project>
